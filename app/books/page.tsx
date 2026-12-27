@@ -5,6 +5,7 @@ import { getArchiveBooks } from "@/lib/books/editionBooks";
 
 type Book = {
   number: string;
+  id?: string;
   title: string;
   description: string;
   amazon: string;
@@ -14,6 +15,7 @@ type Book = {
 const codexBooks: Book[] = [
   {
     number: "Book I",
+    id: "the-dissolution-cycle",
     title: "The Dissolution Cycle",
     description:
       "A field record of systems that collapse beneath the weight of their own contradictions. The first recovered observations from the Wilds.",
@@ -22,6 +24,7 @@ const codexBooks: Book[] = [
   },
   {
     number: "Book II",
+    id: "the-language-of-recovery",
     title: "The Language of Recovery",
     description:
       "An introduction to the principles, symbols, and structures through which meaning may be recovered, preserved, and carried forward.",
@@ -30,6 +33,7 @@ const codexBooks: Book[] = [
   },
   {
     number: "Book III",
+    id: "the-whispering-wilds",
     title: "The Whispering Wilds",
     description:
       "Expedition records from the frontier beyond certainty, where memory, observation, and reality refuse to remain separate.",
@@ -38,6 +42,7 @@ const codexBooks: Book[] = [
   },
   {
     number: "Book IV",
+    id: "the-language-beneath-the-runes",
     title: "The Language Beneath the Runes",
     description:
       "A study of the deeper structures beneath symbols themselves. Not what the runes say, but why they speak.",
@@ -54,6 +59,7 @@ const codexBooks: Book[] = [
   },
   {
     number: "Book VI",
+    id: "the-black-vault",
     title: "The Black Vault",
     description:
       "An investigation into the Archive's deepest recoveries, forbidden records, and the questions that should perhaps remain unanswered.",
@@ -65,6 +71,7 @@ const codexBooks: Book[] = [
 const archiveDocuments: Book[] = [
   {
     number: "Volume I",
+    id: "the-archive-constitution",
     title: "The Archive Constitution",
     description:
       "The foundational charter of the Archive. Definitions, principles, rights, responsibilities, and the civilizational purpose of Recovery.",
@@ -73,6 +80,7 @@ const archiveDocuments: Book[] = [
   },
   {
     number: "Volume II",
+    id: "the-archive-field-manual",
     title: "The Archive Field Manual",
     description:
       "Practical guidance for participants, Seekers, Archivists, Guardians, and all who choose to engage in Recovery.",
@@ -81,6 +89,7 @@ const archiveDocuments: Book[] = [
   },
   {
     number: "Volume III",
+    id: "the-guardians-handbook",
     title: "The Guardian's Handbook",
     description:
       "A doctrine of protection. The preservation of Recoveries, participants, memory, infrastructure, and continuity across generations.",
@@ -89,6 +98,7 @@ const archiveDocuments: Book[] = [
   },
   {
     number: "Volume IV",
+    id: "the-archivists-handbook",
     title: "The Archivist's Handbook",
     description:
       "A guide to observation, documentation, classification, and stewardship. The craft of preserving meaning against dissolution.",
@@ -97,6 +107,7 @@ const archiveDocuments: Book[] = [
   },
   {
     number: "Volume V",
+    id: "the-recovery-record-standards",
     title: "The Recovery Record Standards",
     description:
       "Standards, classifications, and protocols governing the creation, preservation, and interpretation of Recovery Records.",
@@ -105,6 +116,7 @@ const archiveDocuments: Book[] = [
   },
   {
     number: "Volume VI",
+    id: "the-dossier-protocols",
     title: "The Dossier Protocols",
     description:
       "The official framework for dossiers, investigations, relationships, evidence chains, and continuity verification within the Archive.",
@@ -121,6 +133,14 @@ export default function BooksPage() {
   return (
     <main className="archive-derived-page text-white px-6 py-20">
       <section className="relative z-10 max-w-6xl mx-auto">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border border-neutral-800 bg-black/50 px-5 py-4">
+          <div>
+            <p className="font-mono text-[9px] uppercase tracking-[.2em] text-neutral-500">COMPLETE CATALOGUE</p>
+            <p className="mt-1 text-sm text-neutral-300">The public Archive lists selected publications. Browse the full recovered-work catalogue in the Library.</p>
+          </div>
+          <a href={getPlatformLibraryUrl()} className="shrink-0 border border-neutral-600 px-4 py-3 font-mono text-[10px] uppercase tracking-[.15em] transition hover:bg-white hover:text-black">OPEN FULL LIBRARY ↗</a>
+        </div>
+
         <div className="mb-16">
           <p className="font-mono text-xs tracking-[0.35em] text-neutral-500 uppercase mb-5">
             Archive Library
@@ -318,6 +338,17 @@ export default function BooksPage() {
   );
 }
 
+function getPlatformLibraryUrl(): string {
+  const configured = process.env.ARCHIVE_PLATFORM_URL?.trim() || (process.env.NODE_ENV === "development" ? "http://localhost:3004" : "");
+  try {
+    const url = new URL(configured);
+    const local = process.env.NODE_ENV === "development" && ["localhost", "127.0.0.1"].includes(url.hostname);
+    return url.protocol === "https:" || local ? `${url.origin}/library` : "/library";
+  } catch {
+    return "/library";
+  }
+}
+
 function BookSeries({
   title,
   subtitle,
@@ -367,11 +398,12 @@ function BookSeries({
               {book.description}
             </p>
 
-            <div className="mt-6 flex items-center justify-between gap-4">
-              <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-neutral-500">
-                Retail edition listing
-              </span>
-
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              {book.id ? (
+                <Link href={`/read/${encodeURIComponent(book.id)}`} className="font-mono text-[10px] tracking-[0.14em] uppercase text-[#c6d1bf] underline underline-offset-4 hover:text-white">
+                  Read in Platform →
+                </Link>
+              ) : <span className="font-mono text-[10px] text-neutral-600">Library record pending</span>}
               <a
                 href={book.amazon}
                 target="_blank"
